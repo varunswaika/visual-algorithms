@@ -12,8 +12,8 @@ export AGENT_BROWSER_SESSION="${AGENT_BROWSER_SESSION:-visual-algorithms-smoke}"
 
 agent-browser open "$base/#/" >/dev/null
 agent-browser set viewport 1280 900 >/dev/null
-agent-browser wait ".card" >/dev/null
-ids=$(agent-browser eval "[...document.querySelectorAll('a.card')].map(a => a.getAttribute('href').slice(2)).join(' ')" | tr -d '"')
+agent-browser wait ".names a" >/dev/null
+ids=$(agent-browser eval "[...document.querySelectorAll('.names a')].map(a => a.getAttribute('href').slice(2)).join(' ')" | tr -d '"')
 
 failed=0
 count=0

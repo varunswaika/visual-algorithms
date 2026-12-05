@@ -42,7 +42,7 @@ export const mount: Mount = (root, entry) => {
   const showStatus = () => {
     status.textContent = moved
       ? `The ${balls.length} balls are drifting. Where two come close their outlines join into one blob, and they part again as they separate. Pause to look at one moment.`
-      : `Nothing has run yet. Each of the ${balls.length} balls has a soft pull that fades with distance, and the outline marks where the pulls add up to exactly 1. The dots are grid corners that fall inside. Press Play to set the balls drifting.`;
+      : `Each of the ${balls.length} balls has a soft pull that fades with distance, and the outline marks where the pulls add up to exactly 1. The dots are grid corners that fall inside. Press Play to set the balls drifting.`;
   };
 
   const shade = document.createElement('canvas');

@@ -179,7 +179,7 @@ export const mount: Mount = (root, entry) => {
       ? `Sorted after ${playback.length} steps: every bar is now no taller than the one to its right.`
       : last
         ? describe(last, playback)
-        : `Nothing has run yet. These ${playback.array.length} bars are in ${orderName()} order, and each bar is as tall as the number under it. Press Play to watch ${algorithm().name.toLowerCase()} put them in order from shortest to tallest, or Step forward to see one step at a time.`;
+        : `These ${playback.array.length} bars are in ${orderName()} order, and each bar is as tall as the number under it. Press Play to watch ${algorithm().name.toLowerCase()} put them in order from shortest to tallest, or Step forward to see one step at a time.`;
   }
 
   // --- Editing the input by dragging bars ---

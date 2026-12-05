@@ -160,7 +160,7 @@ export const mount: Mount = (root, entry) => {
         : mode() === 'range'
           ? 'Drag on the canvas to draw the query rectangle. Switch to Build to edit the points.'
           : 'Move the pointer (or drag) to place the probe. Switch to Build to edit the points.';
-    player.setLength(length, live ? length : 0);
+    player.setLength(length, live ? length : undefined); // undefined: finished on first load
     url.save();
   }
 
@@ -321,7 +321,7 @@ export const mount: Mount = (root, entry) => {
       });
       const info = built.last;
       status.textContent = !info
-        ? `Nothing has run yet: ${points.length} points, none in the tree. Press Play to insert them, or Step forward for one at a time.`
+        ? `${points.length} points, none in the tree. Press Play to insert them, or Step forward for one at a time.`
         : info.splits > 0
           ? `Point ${position} overfills its cell (more than ${settings.cap}): ${info.splits === 1 ? 'the cell splits' : `it takes ${info.splits} splits`} into quarters, and it lands at depth ${info.depth}.`
           : `Point ${position} goes into a leaf at depth ${info.depth}, which has room.`;
@@ -340,8 +340,7 @@ export const mount: Mount = (root, entry) => {
     });
     const event = state.current;
     if (!event) {
-      status.textContent =
-        'Nothing has run yet. Press Play, or Step forward, to follow the search through the tree.';
+      status.textContent = 'Press Play, or Step forward, to follow the search through the tree.';
     } else if (done) {
       status.textContent =
         mode() === 'range'

@@ -149,7 +149,7 @@ export const mount: Mount = (root, entry) => {
     const circles = Math.min(settings.circles, epicycles.length);
     status.textContent =
       traced === 0 && time === 0
-        ? `Nothing has run yet. The thick faint line is the shape to copy. The ${circles} thin circles are chained tip to tail, and the dot on the last one is the pen. Press Play to watch the pen draw the shape as the circles turn.`
+        ? `The thick faint line is the shape to copy. The ${circles} thin circles are chained tip to tail, and the dot on the last one is the pen. Press Play to watch the pen draw the shape as the circles turn.`
         : traced >= CURVE_POINTS
           ? `One full lap done: the pen's line is the shape as ${circles} circles can draw it. Fewer circles give a rougher copy.`
           : `The pen has drawn ${Math.round((traced / CURVE_POINTS) * 100)}% of one lap with ${circles} circles.`;

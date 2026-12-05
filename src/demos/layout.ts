@@ -54,8 +54,9 @@ export function buildLayout(root: HTMLElement, entry: DemoEntry, canvasLabel: st
   const readout = el('div', { class: 'readout' });
   const about = el('div', { class: 'about-body' });
 
+  // A demo shown inside another page (the home page's first demo) has an h2: the page has the h1.
   root.append(
-    el('h1', { text: entry.title }),
+    el(root.dataset.level === '2' ? 'h2' : 'h1', { class: 'demo-title', text: entry.title }),
     el('p', { class: 'lede', text: entry.lede ?? entry.summary }),
     el(
       'div',
@@ -102,7 +103,9 @@ export function arrangeDemo(root: HTMLElement): void {
   if (playback) {
     controls.append(playback);
     // Where the demo's own action comes first, Play is an ordinary button beside it.
-    if (acts.length > 0) playback.querySelector('button.primary')?.classList.remove('primary');
+    const play = acts.length > 0 ? playback.querySelector('button.primary') : null;
+    play?.classList.remove('primary');
+    play?.classList.add('pk-btn-secondary');
     const speed = playback.querySelector<HTMLElement>('.speed');
     if (speed) panel.append(el('fieldset', {}, el('legend', { text: 'Playback speed' }), speed));
   }

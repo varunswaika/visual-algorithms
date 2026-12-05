@@ -204,7 +204,7 @@ export function opsDemo<F extends StepFrame>(o: OpsDemoOptions<F>): OpsDemo {
     if (untouched && ops.length > 0) {
       caption.textContent =
         o.intro?.() ??
-        'Nothing has run yet. The picture shows a ready-made example, built by the operations listed below. Use the box under the picture to make the next change and watch it happen step by step.';
+        'The picture shows a ready-made example, built by the operations listed below. Use the box under the picture to make the next change and watch it happen step by step.';
       which.textContent = `The example was built by: ${ops.map(o.describe).join(', ')}.`;
     } else
       which.textContent =

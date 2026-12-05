@@ -49,7 +49,7 @@ export const mount: Mount = (root, entry) => {
 
   function retrace(live: boolean) {
     steps = closestPair(editor.points).steps;
-    player.setLength(steps.length, live ? steps.length : 0);
+    player.setLength(steps.length, live ? steps.length : undefined); // undefined: finished on first load
     url.save();
   }
 
@@ -150,7 +150,7 @@ export const mount: Mount = (root, entry) => {
     });
     status.textContent = step
       ? step.note
-      : `Nothing has run yet: ${n} points. Press Play to find the two that are closest together, or Step forward to go one step at a time.`;
+      : `${n} points. Press Play to find the two that are closest together, or Step forward to go one step at a time.`;
   }
   function bestDistance(): number {
     const [i, j] = step?.best ?? [0, 0];

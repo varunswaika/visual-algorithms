@@ -71,7 +71,7 @@ export const mount: Mount = (root, entry) => {
     steps = result.steps;
     finalHull = result.hull;
     caption.textContent = NOTES[algorithm()];
-    player.setLength(steps.length, live ? steps.length : 0);
+    player.setLength(steps.length, live ? steps.length : undefined); // undefined: finished on first load
     url.save();
   }
 
@@ -172,7 +172,7 @@ export const mount: Mount = (root, entry) => {
     const cross = step?.turn ? ` Cross product = ${step.turn.cross}.` : '';
     status.textContent = step
       ? step.note + cross
-      : `Nothing has run yet: ${editor.points.length} points. Press Play to wrap the outermost points in a boundary, or Step forward to go one step at a time.`;
+      : `${editor.points.length} points. Press Play to wrap the outermost points in a boundary, or Step forward to go one step at a time.`;
     // The stack (or the polygon so far), bottom first; a long one shows its top end.
     const chain = step?.chain ?? [];
     const names = chain.slice(-14).map((i) => `p${i + 1}`);

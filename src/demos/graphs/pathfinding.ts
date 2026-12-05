@@ -194,7 +194,7 @@ export const mount: Mount = (root, entry) => {
     caption.textContent = info().summary;
     showKey();
     compare();
-    player.setLength(result.steps.length, keepEnd ? result.steps.length : 0);
+    player.setLength(result.steps.length, keepEnd ? result.steps.length : undefined); // undefined: finished on first load
     url.save();
   }
 
@@ -411,7 +411,7 @@ export const mount: Mount = (root, entry) => {
     const at = (i: number) => `column ${(i % grid.cols) + 1}, row ${Math.floor(i / grid.cols) + 1}`;
     if (!done) {
       if (cursor === 0)
-        status.textContent = `Nothing has run yet. ${info().name === 'A*' ? 'A* (A star)' : info().name} will look for a route from S to G around the walls (the solid grey squares). Press Play to watch it, or Step forward to go one cell at a time.`;
+        status.textContent = `${info().name === 'A*' ? 'A* (A star)' : info().name} will look for a route from S to G around the walls (the solid grey squares). Press Play to watch it, or Step forward to go one cell at a time.`;
       else {
         const step = result.steps[cursor - 1];
         const fresh = step.opened.length;

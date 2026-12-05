@@ -292,7 +292,7 @@ export const mount: Mount = (root, entry) => {
       path.count === 0
         ? 'The string has no drawing symbols.'
         : position === 0
-          ? 'Nothing has run yet. The faint line is the whole drawing; press Play to watch the pen trace it.'
+          ? 'The faint line is the whole drawing; press Play to watch the pen trace it.'
           : position >= path.count
             ? 'The turtle has read the whole string.'
             : `The turtle is drawing step ${position} of ${path.count}.`;

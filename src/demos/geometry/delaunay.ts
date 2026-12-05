@@ -65,7 +65,7 @@ export const mount: Mount = (root, entry) => {
   function retrace(live: boolean) {
     steps = [];
     delaunay(editor.points, steps);
-    player.setLength(steps.length, live ? steps.length : 0);
+    player.setLength(steps.length, live ? steps.length : undefined); // undefined: finished on first load
     url.save();
   }
 
@@ -214,7 +214,7 @@ export const mount: Mount = (root, entry) => {
     });
     status.textContent = step
       ? step.note
-      : `Nothing has run yet: ${editor.points.length} points. Press Play to join them into triangles one point at a time, or drag a point to move it.`;
+      : `${editor.points.length} points. Press Play to join them into triangles one point at a time, or drag a point to move it.`;
   }
 
   const counters = stats({

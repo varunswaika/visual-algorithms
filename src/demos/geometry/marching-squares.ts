@@ -115,7 +115,7 @@ export const mount: Mount = (root, entry) => {
   }
   /** A new field or new settings. `live` keeps the finished map on screen. */
   function retrace(live: boolean) {
-    player.setLength(cols * rows, live ? cols * rows : 0);
+    player.setLength(cols * rows, live ? cols * rows : undefined); // undefined: finished on first load
     url.save();
   }
 
@@ -254,7 +254,7 @@ export const mount: Mount = (root, entry) => {
       ctx.strokeRect(x, y, cell, cell);
       if (position === 0) {
         status.textContent =
-          'Nothing has run yet. The shading is a height at every grid point, darker for higher. Press Play to draw the contour lines (lines of equal height) one square at a time, or paint on the picture to change the heights.';
+          'The shading is a height at every grid point, darker for higher. Press Play to draw the contour lines (lines of equal height) one square at a time, or paint on the picture to change the heights.';
         return;
       }
       const [tl, tr, br, bl] = corners(current);

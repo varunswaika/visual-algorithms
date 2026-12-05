@@ -390,7 +390,7 @@ export const mount: Mount = (root, entry) => {
         : what;
     status.textContent = probed
       ? detail
-      : `Nothing has run yet. Each shade is a smooth random value between −1 and 1, and neighbouring points get similar values. The marked point is one sample, and the corners around it decide its value: ${total.toFixed(3)}. Drag the point to move it, or press Play to slide the pattern. ${detail}`;
+      : `Each shade is a smooth random value between −1 and 1, and neighbouring points get similar values. The marked point is one sample, and the corners around it decide its value: ${total.toFixed(3)}. Drag the point to move it, or press Play to slide the pattern. ${detail}`;
     return total;
   }
 

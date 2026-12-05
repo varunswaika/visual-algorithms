@@ -1,11 +1,10 @@
 /*
- * The site's look, "Editorial". Every colour, size, space, font and rule below
- * is one of the site's tokens (styles/c-editorial-tokens.css, copied unchanged
- * from the website; the fonts and their licences are in public/fonts). The
- * names on the left are this project's own, kept so the rest of the file and
- * the canvas code read as before. Dark follows the system through the tokens.
+ * The pixel look. Every colour, size, space and font below is one of the
+ * shared tokens: index.html links the varun-ui shell (tokens, fonts, the
+ * .px-key button), and inside the website's frame the site adds /frame.css
+ * (the same tokens and its UI kit, .pk-*). The names on the left are this
+ * project's own, kept so the rest of the file and the canvas code read as before.
  */
-@import './styles/c-editorial-tokens.css';
 
 :root {
   /* Page and ink */
@@ -65,14 +64,15 @@
 
   --radius: var(--site-radius-1);
   --radius-small: var(--site-radius-1);
-  /* Height of every button, select and text box. Taller under a finger; see the end of the file. */
-  --control: 2.75rem;
+  /* Height of every button, select and text box: the kit's, or the shell's tallest space. */
+  --control: var(--pk-control-h, var(--site-space-6));
   /* The site's block (58rem) plus its two gutters, so the page is as wide as the site's frame. */
   --page: calc(58rem + 2 * var(--site-gutter));
   --measure: var(--site-measure);
 
   --font: var(--site-font-body);
   --mono: var(--site-font-mono);
+  --pixel: var(--site-font-pixel);
 }
 
 *,
@@ -82,18 +82,14 @@
 }
 
 html {
-  /* Keeps the page from moving sideways when a scrollbar appears or goes. */
-  scrollbar-gutter: stable;
+  background: var(--bg);
 }
 
+/* The page is as tall as what it holds: no window-high shell, so a host frame can take its height. */
 body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
   margin: 0 auto;
   max-width: var(--page);
-  padding: 0 var(--space-5) var(--space-6);
+  padding: var(--space-5) var(--space-5) var(--space-6);
   background: var(--bg);
   color: var(--ink);
   font: var(--text-md) / var(--site-leading-body) var(--font);
@@ -111,12 +107,6 @@ body {
   background: var(--site-color-selection);
 }
 
-main {
-  /* At least a window tall, so the footer starts below the fold and does not jump while a demo loads. */
-  flex: 1 0 auto;
-  min-height: 100vh;
-}
-
 main:focus {
   outline: none;
 }
@@ -128,10 +118,11 @@ a {
   text-underline-offset: var(--site-underline-offset);
 }
 
-/* Headings are regular weight, as on the site: size and space make the hierarchy. */
+/* Headings and labels in the pixel face, regular weight: size and space make the hierarchy. */
 h1,
 h2,
 h3 {
+  font-family: var(--pixel);
   font-weight: var(--site-weight-normal);
   line-height: var(--site-leading-tight);
   text-wrap: balance;
@@ -148,7 +139,7 @@ h3 {
   top: -4rem;
   padding: var(--space-2) var(--space-3);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: var(--site-rule-width) solid var(--border);
   border-radius: var(--radius);
 }
 
@@ -159,7 +150,6 @@ h3 {
 /* Controls */
 
 select,
-button,
 .file-button,
 input[type='text'],
 input[type='number'],
@@ -169,7 +159,7 @@ textarea {
   padding: var(--space-1) var(--space-3);
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--control-border);
+  border: var(--site-rule-width) solid var(--control-border);
   border-radius: var(--radius);
   font: inherit;
   font-size: var(--text-sm);
@@ -204,56 +194,47 @@ select:hover,
 input[type='text']:hover,
 input[type='number']:hover,
 input[type='search']:hover,
-button:hover:not([aria-disabled='true']),
 .file-button:hover {
   border-color: var(--ink);
 }
 
-button:active:not([aria-disabled='true']) {
-  background: var(--bg);
+/*
+ * Buttons are the pixel keys: .px-key from the shell on the page's own, .pk-btn
+ * from the site's kit inside its frame. Only the first action (.primary) is
+ * sunflower; the rest are plain. These rules add what the shell's key lacks.
+ */
+.px-key {
+  justify-content: center;
+  min-height: var(--control);
+  margin: var(--px-u) var(--px-u) calc(3 * var(--px-u));
+  padding-inline: var(--space-3);
+  line-height: var(--site-leading-tight);
+}
+
+.px-key.pk-btn-secondary {
+  --k: var(--px-plate);
+}
+
+.px-key.pk-btn-secondary:hover {
+  --k: var(--px-butter);
+}
+
+.px-key[aria-pressed='true'] {
+  --k: var(--px-blue);
 }
 
 /* aria-disabled rather than disabled, so a button keeps focus when it runs out of work. */
-button[aria-disabled='true'],
-button.primary[aria-disabled='true'] {
+.px-key[aria-disabled='true'] {
+  --k: var(--px-ground-2);
   color: var(--muted);
-  background: transparent;
-  border-color: var(--border);
   cursor: default;
+  transform: none;
+  translate: none;
 }
 
-/* The one filled control: the demo's first action. */
-button.primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-ink);
-}
-
-button.primary:hover:not([aria-disabled='true']) {
-  border-color: var(--primary);
-  text-decoration: underline;
-  text-decoration-thickness: var(--site-underline-width);
-  text-underline-offset: var(--site-underline-offset);
-}
-
-button.primary:active:not([aria-disabled='true']) {
-  background: var(--primary);
-}
-
-/* A switched-on toggle: a heavier edge in the ink, not a fill. */
-button[aria-pressed='true'] {
-  border-color: var(--ink);
-  outline: var(--site-rule-heavy) solid var(--ink);
-  outline-offset: calc(-1 * var(--site-rule-heavy) - 1px);
-}
-
-button.quiet {
-  background: transparent;
-  color: var(--muted);
-}
-
-button.quiet:hover {
-  color: var(--ink);
+/* A quiet key: page tools (copy the link, the shortcuts), plain and small. */
+.px-key.quiet {
+  min-height: auto;
 }
 
 input[type='range'] {
@@ -264,98 +245,17 @@ input[type='range'] {
   cursor: pointer;
 }
 
-/* Header */
-
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-6);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.site-title {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control);
-  font-size: var(--site-step-item);
-  text-decoration: none;
-}
-
-.site-title svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  color: var(--muted);
-}
-
-.tools {
-  display: flex;
-  flex: 1 1 18rem;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
-.search {
-  position: relative;
-  flex: 0 1 18rem;
-  min-width: 0;
-}
-
-.search input {
-  width: 100%;
-  padding-right: var(--space-6);
-}
-
-.results {
-  position: absolute;
-  z-index: 10;
-  top: calc(100% + var(--space-1));
-  right: 0;
-  width: min(20rem, 90vw);
-  max-height: min(70vh, 30rem);
-  overflow-y: auto;
-  padding: var(--space-2);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.results-heading {
-  margin: var(--space-2) var(--space-2) var(--space-1);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-style: italic;
-}
-
-.results a {
-  display: block;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-small);
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-
-.results a:hover,
-.results a[aria-selected='true'] {
-  background: var(--bg);
-  outline: 1px solid var(--border);
-}
-
 .help {
   max-width: min(26rem, 92vw);
   padding: var(--space-5);
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: var(--site-rule-width) solid var(--border);
   border-radius: var(--radius);
 }
 
 .help::backdrop {
-  background: rgb(0 0 0 / 0.45);
+  background: color-mix(in srgb, var(--site-color-fg) 45%, transparent);
 }
 
 .help h2 {
@@ -380,26 +280,6 @@ input[type='range'] {
   margin: 0;
 }
 
-.site-footer {
-  margin-top: var(--space-7);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
-.site-footer p {
-  margin: 0;
-}
-
 .noscript {
   padding: var(--space-4) 0;
 }
@@ -407,7 +287,7 @@ input[type='range'] {
 /* Page head */
 
 h1 {
-  margin: var(--space-5) 0 var(--space-2);
+  margin: 0 0 var(--space-2);
   font-size: var(--text-title);
   letter-spacing: var(--site-tracking-title);
 }
@@ -421,6 +301,7 @@ h1 {
 
 .crumbs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
@@ -434,135 +315,85 @@ h1 {
   margin: 0;
 }
 
-.crumbs button {
-  flex: none;
-  min-width: 6.5rem; /* "Copy link" and "Copy failed" take the same room */
-}
-
-/* Home */
-
-.home-head {
-  padding-top: var(--space-6);
-}
-
-.home-head h1 {
-  margin-top: 0;
-  font-size: var(--text-title);
-}
-
-.count {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.group {
-  margin-top: var(--space-6);
-  scroll-margin-top: var(--space-4);
-}
-
-.group-head {
+.crumb-tools {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  margin-bottom: var(--space-3);
+  gap: var(--space-2);
 }
 
-.group-head h2 {
+.crumbs button {
+  flex: none;
+}
+
+/* Home: the first demo, then every demo by name */
+
+.featured {
+  margin-top: var(--space-5);
+}
+
+.featured .demo-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+}
+
+.index {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--site-rule-width) solid var(--border);
+}
+
+.index-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.index-head h2 {
+  flex: 1 1 auto;
   margin: 0;
   font-size: var(--text-xl);
 }
 
-.group-head p {
-  margin: 0;
+.search {
+  flex: 0 1 16rem;
+  min-width: 0;
+}
+
+.search input {
+  width: 100%;
+}
+
+.count {
+  margin: 0 0 var(--space-3);
   color: var(--muted);
   font-size: var(--text-sm);
 }
 
-/* One column of rows, picture then words, so the eye only moves down the page. */
-/* Rows ruled off from one another, as the site's indexes are: no boxes, no fills. */
-.cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 48rem;
+/* The sections flow down balanced columns, each a short list of names kept whole. */
+.groups {
+  columns: auto 13rem;
+  column-gap: var(--space-5);
+}
+
+.group {
+  break-inside: avoid;
+  padding-bottom: var(--space-4);
+}
+
+.group h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.names {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: var(--site-rule-width) solid var(--border);
-}
-
-.cards > li {
-  padding-block: var(--space-4);
-  border-top: var(--site-rule-width) solid var(--border);
-}
-
-.card {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  gap: var(--space-5);
-  height: 100%;
-  overflow: hidden;
-  text-decoration: none;
-}
-
-.card:hover h3 {
-  text-decoration: underline;
-  text-decoration-color: var(--site-color-link-line);
-  text-decoration-thickness: var(--site-underline-width);
-  text-underline-offset: var(--site-underline-offset);
-}
-
-.thumb {
-  display: block;
-  flex: none;
-  width: 10rem;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  background: var(--canvas-bg);
-  border: var(--site-rule-width) solid var(--border);
-}
-
-/* Each card carries a light and a dark thumbnail; only the one in use is loaded. */
-.thumb.dark {
-  display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  .thumb.light {
-    display: none;
-  }
-
-  .thumb.dark {
-    display: block;
-  }
-}
-
-.card-text {
-  align-self: center;
-}
-
-.card h3 {
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-lg);
-}
-
-.card p {
-  margin: 0;
-  color: var(--muted);
   font-size: var(--text-sm);
   line-height: var(--site-leading-body);
-}
-
-.empty {
-  margin: var(--space-6) 0;
-  padding: var(--space-5);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius);
-  color: var(--muted);
-  text-align: center;
 }
 
 /* Demo layout: one column. The picture, its key and controls, what just happened, counters, then closed disclosures. */
@@ -581,7 +412,7 @@ h1 {
 .stage {
   position: relative;
   background: var(--canvas-bg);
-  border: 1px solid var(--border);
+  border: var(--site-rule-width) solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
 }
@@ -590,7 +421,7 @@ h1 {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  max-height: min(52vh, 30rem);
+  max-height: 30rem;
   min-height: 15rem;
 }
 
@@ -670,13 +501,15 @@ h1 {
 .settings,
 .about {
   max-width: var(--measure);
-  border-top: 1px solid var(--border);
+  border-top: var(--site-rule-width) solid var(--border);
   padding-top: var(--space-3);
 }
 
 .settings > summary,
 .about > summary {
   min-height: var(--control);
+  font-family: var(--pixel);
+  font-size: var(--text-sm);
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -709,7 +542,7 @@ h1 {
 
 .panel fieldset + fieldset {
   padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
+  border-top: var(--site-rule-width) solid var(--border);
 }
 
 .panel legend {
@@ -735,6 +568,12 @@ h1 {
 .field label,
 .check {
   font-size: var(--text-sm);
+}
+
+/* Labels of fields and counters are labels: the pixel face. */
+.field label,
+.stats dt {
+  font-family: var(--pixel);
 }
 
 .field .row {
@@ -891,7 +730,7 @@ output {
 }
 
 .legend li.pale::before {
-  border: 1px solid var(--canvas-muted);
+  border: var(--site-rule-width) solid var(--canvas-muted);
 }
 
 .legend li.letter::before {
@@ -933,7 +772,7 @@ output {
   padding: var(--space-2) var(--space-3);
   overflow-x: auto;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: var(--site-rule-width) solid var(--border);
   border-radius: var(--radius);
   color: var(--ink);
   font: var(--text-sm) / var(--site-leading-body) var(--mono);
@@ -945,7 +784,7 @@ output {
   gap: var(--space-4);
   margin-top: var(--space-6);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
+  border-top: var(--site-rule-width) solid var(--border);
 }
 
 .pager a {
@@ -979,74 +818,45 @@ output {
   padding-left: var(--space-5);
 }
 
-/* Narrow screens and fingers: tighter page, taller controls, cards as rows. */
+/* Narrow screens and fingers: tighter page, a square picture. */
 
 @media (max-width: 40rem) {
-  :root {
-    --control: 2.75rem;
-  }
-
   body {
-    padding: 0 var(--site-gutter) var(--space-5);
+    padding: var(--space-4) var(--site-gutter) var(--space-5);
   }
 
-  h1,
-  .home-head h1 {
+  h1 {
     font-size: var(--site-step-title-narrow);
   }
 
-  .site-header {
-    padding: var(--space-2) 0;
-  }
-
-  .tools {
-    flex-basis: 100%;
-  }
-
   .search {
-    flex: 1 1 8rem;
+    flex: 1 1 100%;
   }
 
-  /* On a phone each demo is one column: its picture, then its name and line. */
-  .card {
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .thumb {
-    width: 100%;
-    max-width: none;
-  }
-
-  .card-text {
-    align-self: stretch;
+  /* Two columns of names even on a phone, so the list stays short. */
+  .groups {
+    columns: 2;
+    column-gap: var(--space-4);
   }
 
   /* On a phone the picture is square, not 4:3, so its 17px labels have room. */
   .stage canvas {
     aspect-ratio: 1 / 1;
-    max-height: min(62vh, 30rem);
   }
 
   input[type='range'] {
-    min-height: 2rem;
+    min-height: var(--space-6);
   }
 
   .check {
-    min-height: 2rem;
+    min-height: var(--space-6);
     align-items: center;
   }
 
   .check input {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--space-4);
+    height: var(--space-4);
     margin: 0;
-  }
-}
-
-@media (pointer: coarse) {
-  :root {
-    --control: 2.75rem;
   }
 }
 

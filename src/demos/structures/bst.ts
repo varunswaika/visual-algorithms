@@ -107,7 +107,7 @@ export const mount: Mount = (root, entry) => {
           : kind === 'rb'
             ? ' Each node is red or black; those colours are what keep it balanced.'
             : '';
-      return `Nothing has run yet. ${what} already holds ${keys.length} keys. At every node, smaller keys sit down the left and larger keys down the right.${shape}${
+      return `${what} already holds ${keys.length} keys. At every node, smaller keys sit down the left and larger keys down the right.${shape}${
         next ? ` Press Insert to add ${next} and watch it find its place.` : ''
       }`;
     },

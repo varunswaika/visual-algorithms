@@ -336,7 +336,7 @@ export const mount: Mount = (root, entry) => {
           : '';
       status.textContent = player?.started
         ? how + detail
-        : `Nothing has run yet. Each dot is a star, and every star pulls on every other one by gravity. Press Play to set them moving, or click a star to mark it.`;
+        : `Each dot is a star, and every star pulls on every other one by gravity. Press Play to set them moving, or click a star to mark it.`;
     }
   }
 

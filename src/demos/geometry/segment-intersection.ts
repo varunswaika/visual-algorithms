@@ -69,7 +69,7 @@ export const mount: Mount = (root, entry) => {
       if (a.x !== b.x || a.y !== b.y) segments.push({ a, b });
     }
     result = sweepIntersections(segments);
-    player.setLength(result.steps.length, live ? result.steps.length : 0);
+    player.setLength(result.steps.length, live ? result.steps.length : undefined); // undefined: finished on first load
   }
 
   function edited() {
@@ -236,7 +236,7 @@ export const mount: Mount = (root, entry) => {
     });
     status.textContent = step
       ? step.note
-      : `Nothing has run yet: ${n} line segments. Press Play to sweep a line across them and find where they cross, or drag on the picture to draw another.`;
+      : `${n} line segments. Press Play to sweep a line across them and find where they cross, or drag on the picture to draw another.`;
     order.textContent = step
       ? `Status, top to bottom: ${step.status.map((i) => `s${i + 1}`).join('  ') || 'empty'}. Queue: ${step.queue.length} event${step.queue.length === 1 ? '' : 's'}.`
       : 'Status: empty. Queue: every endpoint.';

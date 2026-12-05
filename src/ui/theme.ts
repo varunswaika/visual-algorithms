@@ -93,8 +93,8 @@ function safeStorage(): Storage | undefined {
 
 /** True when the page is currently drawn dark, whichever way that was decided. */
 export function isDark(): boolean {
-  const choice = document.documentElement.dataset.theme;
-  return choice ? choice === 'dark' : scheme.matches;
+  // The pixel look has one scheme, so the page is light unless a host sets data-theme="dark".
+  return document.documentElement.dataset.theme === 'dark';
 }
 
 /**

@@ -63,7 +63,11 @@ export interface TracePlayer extends Player {
   /** Number of steps applied so far, 0..length. */
   readonly position: number;
   readonly length: number;
-  /** Replaces the trace: pauses, sets the length and moves to `position` (default 0). */
+  /**
+   * Replaces the trace: pauses, sets the length and moves to `position`. Without
+   * one it moves to the end the first time, so a demo opens on its finished
+   * result, and to the start after that (new input is shown before it runs).
+   */
   setLength(length: number, position?: number): void;
   seek(position: number): void;
 }
@@ -89,6 +93,7 @@ export function tracePlayer(options: TraceOptions): TracePlayer {
   let length = 0;
   let position = 0;
   let playing = false;
+  let opened = false;
   let speed = Math.max(min, Math.min(max, options.speed ?? 8));
   let budget = 0;
 
@@ -117,7 +122,7 @@ export function tracePlayer(options: TraceOptions): TracePlayer {
     setPlaying(false);
     move(position - 1);
   });
-  const resetButton = button('Reset', () => {
+  const resetButton = button('Restart', () => {
     setPlaying(false);
     move(0);
   });
@@ -156,12 +161,9 @@ export function tracePlayer(options: TraceOptions): TracePlayer {
     options.render(position);
   }
 
+  /** Play at the end plays again from the start, so the key keeps the one name the demos' words use. */
   function label() {
-    playButton.textContent = playing
-      ? 'Pause'
-      : position >= length && length > 0
-        ? 'Replay'
-        : 'Play';
+    playButton.textContent = playing ? 'Pause' : 'Play';
   }
 
   function setPlaying(on: boolean) {
@@ -187,7 +189,8 @@ export function tracePlayer(options: TraceOptions): TracePlayer {
   speedSlider.root.classList.add('speed');
   const root = fieldset(
     'Playback',
-    el('div', { class: 'buttons' }, playButton, stepButton, backButton, resetButton),
+    // The kit's order: restart, back, play, next.
+    el('div', { class: 'buttons' }, resetButton, backButton, playButton, stepButton),
     scrub.root,
     speedSlider.root,
   );
@@ -204,11 +207,12 @@ export function tracePlayer(options: TraceOptions): TracePlayer {
     get length() {
       return length;
     },
-    setLength(newLength, at = 0) {
+    setLength(newLength, at) {
       setPlaying(false);
       length = Math.max(0, newLength);
       scrub.input.max = String(Math.max(1, length));
-      move(at);
+      move(at ?? (opened ? 0 : length));
+      opened = true;
     },
     seek(to) {
       move(to);
@@ -227,7 +231,7 @@ export function tracePlayer(options: TraceOptions): TracePlayer {
 export interface SimPlayer extends Player {
   /** Forgets the saved snapshots, for when the demo changes its state itself (new input, reset). */
   clearHistory(): void;
-  /** False until the first step after loading or Reset, so the page can say nothing has run yet. */
+  /** False until the first step after loading or Restart, so the page can say nothing has run yet. */
   readonly started: boolean;
 }
 
@@ -244,7 +248,7 @@ export interface SimOptions<S> {
   restore?(snapshot: S): void;
   /** How many snapshots to keep. Default 240; lower it for large states. */
   history?: number;
-  /** Supplying this adds a Reset button. */
+  /** Supplying this adds a Restart button. */
   reset?(): void;
   ticksPerSecond?: number;
   /** Speed multiplier: initial value and slider range. Defaults 1, 0.25 and 4. */
@@ -314,7 +318,7 @@ export function simPlayer<S>(options: SimOptions<S>): SimPlayer {
     options.draw();
   });
   disable(backButton, true);
-  const resetButton = button('Reset', () => {
+  const resetButton = button('Restart', () => {
     clearHistory();
     started = false;
     options.reset?.();
@@ -364,10 +368,10 @@ export function simPlayer<S>(options: SimOptions<S>): SimPlayer {
     el(
       'div',
       { class: 'buttons' },
+      options.reset && resetButton,
+      canGoBack && backButton,
       playButton,
       stepButton,
-      canGoBack && backButton,
-      options.reset && resetButton,
     ),
     speedSlider.root,
   );

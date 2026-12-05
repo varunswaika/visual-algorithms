@@ -4,71 +4,56 @@ import { el } from './ui/dom';
 
 export const SITE_TITLE = 'Visual algorithms';
 
+/** The demo the home page opens with, already run, so the first view shows a real result. */
+export const FIRST_DEMO = 'sorting';
+
 export interface Home {
+  /** Where the first demo is mounted, under the page's one sentence. */
+  demo: HTMLElement;
   /** Shows only the demos matching the query and records it in the URL. */
   filter(query: string): void;
+  focusSearch(): void;
 }
 
-/** One picture per theme, made by scripts/thumbnails.sh. CSS shows the one in use; the other is never fetched. */
-function thumbnail(demo: DemoEntry, theme: 'light' | 'dark'): HTMLImageElement {
-  return el('img', {
-    class: `thumb ${theme}`,
-    src: `thumbs/${demo.id}-${theme}.webp`,
-    alt: '',
-    width: '400',
-    height: '300',
-    loading: 'lazy',
-    decoding: 'async',
-  });
+function link(demo: DemoEntry): HTMLLIElement {
+  return el('li', {}, el('a', { href: `#/${demo.id}`, title: demo.summary, text: demo.title }));
 }
 
-function card(demo: DemoEntry): HTMLLIElement {
-  return el(
-    'li',
-    {},
-    el(
-      'a',
-      { class: 'card', href: `#/${demo.id}` },
-      thumbnail(demo, 'light'),
-      thumbnail(demo, 'dark'),
-      el(
-        'div',
-        { class: 'card-text' },
-        el('h3', { text: demo.title }),
-        el('p', { text: demo.summary }),
-      ),
-    ),
-  );
-}
-
-/** The grouped index of every demo. */
-export function mountHome(root: HTMLElement, query: string): Home {
+/**
+ * The home page: the title and one sentence, the first demo already run, then
+ * every demo by name, grouped, with a search box that filters the list.
+ */
+export function mountHome(root: HTMLElement, query: string, extra?: HTMLElement): Home {
   const count = el('p', { class: 'count', role: 'status' });
-  const empty = el('p', { class: 'empty', text: 'No demo matches. Try a shorter word.' });
+  const empty = el('p', { class: 'note', text: 'No demo matches. Try a shorter word.' });
   empty.hidden = true;
 
+  const search = el('input', {
+    type: 'search',
+    id: 'search',
+    placeholder: 'Search demos',
+    'aria-label': 'Search demos',
+    autocomplete: 'off',
+    value: query,
+  });
+
   const sections = SECTIONS.map((section) => {
-    const cards = section.demos.map((demo) => ({ demo, node: card(demo) }));
+    const items = section.demos.map((demo) => ({ demo, node: link(demo) }));
     const node = el(
       'section',
-      { class: 'group', id: `section-${section.id}`, 'aria-labelledby': `heading-${section.id}` },
-      el(
-        'div',
-        { class: 'group-head' },
-        el('h2', { id: `heading-${section.id}`, text: section.title }),
-        el('p', { text: section.blurb }),
-      ),
-      el('ul', { class: 'cards' }, ...cards.map((c) => c.node)),
+      { class: 'group', 'aria-labelledby': `heading-${section.id}` },
+      el('h3', { id: `heading-${section.id}`, text: section.title }),
+      el('ul', { class: 'names' }, ...items.map((i) => i.node)),
     );
-    return { section, node, cards };
+    return { node, items };
   });
 
   const filter = (text: string) => {
     const wanted = text.trim();
     const found = new Set(searchDemos(wanted));
-    for (const { node, cards } of sections) {
+    for (const { node, items } of sections) {
       let shown = 0;
-      for (const item of cards) {
+      for (const item of items) {
         item.node.hidden = !found.has(item.demo);
         if (!item.node.hidden) shown++;
       }
@@ -84,23 +69,50 @@ export function mountHome(root: HTMLElement, query: string): Home {
     window.history.replaceState(null, '', url);
   };
 
+  search.addEventListener('input', () => filter(search.value));
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      const target = searchDemos(search.value)[0];
+      if (target) window.location.hash = `#/${target.id}`;
+    } else if (event.key === 'Escape') {
+      search.value = '';
+      filter('');
+    }
+  });
+
+  const demo = el('div', { class: 'featured', 'data-level': '2' });
   root.append(
+    el('h1', { text: SITE_TITLE }),
+    el('p', {
+      class: 'lede',
+      text: `${ALL_DEMOS.length} algorithms, each drawn at work on an example. Sorting has just run below; replay it, or pick another demo from the list under it.`,
+    }),
+    demo,
     el(
-      'div',
-      { class: 'home-head' },
-      el('h1', { text: 'Algorithms you can watch' }),
-      el('p', {
-        class: 'lede',
-        text: `${ALL_DEMOS.length} small demos, each showing one algorithm working on an example, one step at a time. Choose a picture below to open that demo; the first one, Sorting, is a good place to start. Each opens with its example ready and a Play button under it.`,
-      }),
+      'section',
+      { class: 'index', 'aria-labelledby': 'all-demos' },
+      el(
+        'div',
+        { class: 'index-head' },
+        el('h2', { id: 'all-demos', text: `All ${ALL_DEMOS.length} demos` }),
+        el('div', { class: 'search' }, search),
+        extra,
+      ),
       count,
+      empty,
+      el('div', { class: 'groups' }, ...sections.map((s) => s.node)),
     ),
-    empty,
-    ...sections.map((s) => s.node),
   );
 
   if (query) filter(query);
-  return { filter };
+  return {
+    demo,
+    filter,
+    focusSearch() {
+      search.focus({ preventScroll: false });
+      search.select();
+    },
+  };
 }
 
 /** Shown for an address that names no demo. */

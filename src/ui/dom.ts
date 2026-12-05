@@ -99,8 +99,19 @@ export function select<T extends string>(options: {
   return { root, input };
 }
 
+/**
+ * A button in the shared pixel look: `px-key` is the shell's key on its own
+ * page, `pk-btn` the site kit's inside its frame. Only a `primary` button
+ * keeps the sunflower face; the rest are plain keys (`pk-btn-secondary`).
+ */
 export function button(label: string, onClick: () => void, className = ''): HTMLButtonElement {
-  const node = el('button', { type: 'button', class: className, text: label });
+  const classes = className.split(/\s+/).filter(Boolean);
+  const face = classes.includes('primary') ? [] : ['pk-btn-secondary'];
+  const node = el('button', {
+    type: 'button',
+    class: ['px-key', 'pk-btn', ...face, ...classes].join(' '),
+    text: label,
+  });
   node.addEventListener('click', onClick);
   return node;
 }
