@@ -1,5 +1,6 @@
 import { createLoop } from './canvas';
 import { button, el, fieldset, slider } from './dom';
+import { openingPosition } from './opening';
 
 /**
  * Playback controls shared by every demo. There are two kinds:
@@ -211,7 +212,7 @@ export function tracePlayer(options: TraceOptions): TracePlayer {
       setPlaying(false);
       length = Math.max(0, newLength);
       scrub.input.max = String(Math.max(1, length));
-      move(at ?? (opened ? 0 : length));
+      move(openingPosition(length, at, opened));
       opened = true;
     },
     seek(to) {
@@ -233,6 +234,12 @@ export interface SimPlayer extends Player {
   clearHistory(): void;
   /** False until the first step after loading or Restart, so the page can say nothing has run yet. */
   readonly started: boolean;
+  /**
+   * Runs `ticks` steps at once and draws once, so the demo opens well into its
+   * run instead of on its starting state. Nothing moves on screen; Back can undo
+   * the last of these steps and Restart returns to the start.
+   */
+  advance(ticks: number): void;
 }
 
 export interface SimOptions<S> {
@@ -390,6 +397,16 @@ export function simPlayer<S>(options: SimOptions<S>): SimPlayer {
     play: () => setPlaying(true),
     pause: () => setPlaying(false),
     clearHistory,
+    advance(ticks) {
+      setPlaying(false);
+      const kept = canGoBack ? Math.min(ticks, capacity) : 0;
+      for (let i = 0; i < ticks; i++) {
+        if (i >= ticks - kept) remember();
+        else started = true;
+        options.step(tick);
+      }
+      options.draw();
+    },
     dispose() {
       loop.stop();
       unbind();

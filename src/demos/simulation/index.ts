@@ -36,7 +36,7 @@ export const demos: readonly DemoEntry[] = [
     title: 'Cloth (Verlet)',
     summary:
       'A sheet of particles held together by distance constraints, moved by Verlet integration and relaxed into shape.',
-    lede: 'A sheet of cloth made of points joined by links of fixed length, hanging under gravity. Press Play to let it fall, then drag it.',
+    lede: 'A sheet of cloth made of points joined by links of fixed length, hanging under gravity. Press Play, then drag it.',
     keywords:
       'verlet integration cloth rope soft body constraints relaxation position based dynamics tearing',
     load: () => import('./cloth'),

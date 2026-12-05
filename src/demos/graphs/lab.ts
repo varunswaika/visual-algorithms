@@ -172,7 +172,8 @@ export function graphLab<F extends { note: string }, K extends string>(
       settings.g = encodeGraph(options.manualEdges ? graph : { nodes: graph.nodes, edges: [] });
     }
     caption.textContent = options.caption?.(String(settings.alg)) ?? '';
-    player.setLength(frames.length - 1, at);
+    // A load opens finished the first time and at the start after that.
+    player.setLength(frames.length - 1, kind === 'load' ? undefined : at);
     url.save();
   }
 

@@ -366,7 +366,7 @@ export const mount: Mount = (root, entry) => {
 
   makeFirstRow();
   // Only the first row exists until the person presses Play or Step.
-  retrace(0);
+  retrace();
 
   return () => {
     stopDrag();

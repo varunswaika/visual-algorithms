@@ -215,13 +215,16 @@ export const mount: Mount = (root, entry) => {
 
   const is2d = () => settings.mode === '2d';
 
-  /** Recomputes the outputs. Keeps the playback position unless `restart` is set. */
+  /**
+   * Recomputes the outputs. Keeps the playback position unless `restart` is set:
+   * then the first run opens finished and a later one at its start.
+   */
   function recompute(restart = false) {
     output = convolve(signal, kernel);
     output2 = convolve2d(image, SIZE, SIZE, kernel2);
     signed = Math.abs(kernel2.reduce((a, b) => a + b, 0)) < 1e-6;
     const length = is2d() ? SIZE * SIZE : output.length;
-    player.setLength(length, restart ? 0 : Math.min(player.position, length));
+    player.setLength(length, restart ? undefined : Math.min(player.position, length));
     url.save();
   }
 

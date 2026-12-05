@@ -170,19 +170,20 @@ export const mount: Mount = (root, entry) => {
   }
 
   /**
-   * Expands and walks the string again. `animate` restarts the drawing from
-   * nothing, and `play` starts it at once (not on first load: nothing moves until the person acts).
+   * Expands and walks the string again. `animate` redraws it from nothing at
+   * once, for a change the person made; otherwise (and on load) it shows the
+   * finished drawing, and nothing moves until the person acts.
    */
-  function rebuild(animate: boolean, play = true) {
+  function rebuild(animate: boolean) {
     expansion = expand(axiom, rules, iterations, MAX_SYMBOLS);
     path = turtle(expansion.text, angle, heading, MAX_SEGMENTS);
     clipped = path.count >= MAX_SEGMENTS;
     layout();
     growth.textContent = `Symbols per generation: ${expansion.lengths.map((n) => n.toLocaleString('en-GB')).join(', ')}.`;
     save();
-    if (animate && path.count > 0 && (!play || !prefersReducedMotion())) {
+    if (animate && path.count > 0 && !prefersReducedMotion()) {
       player.setLength(path.count, 0);
-      if (play) player.play();
+      player.play();
     } else {
       player.setLength(path.count, path.count);
     }
@@ -462,7 +463,7 @@ export const mount: Mount = (root, entry) => {
     ),
   );
 
-  rebuild(true, false);
+  rebuild(false);
 
   return () => {
     player.dispose();

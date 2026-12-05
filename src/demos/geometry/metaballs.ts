@@ -5,6 +5,7 @@ import { newSeed, seeded } from '../../core/random';
 import { createStage } from '../../ui/canvas';
 import { button, checkbox, el, fieldset, slider } from '../../ui/dom';
 import { simPlayer } from '../../ui/player';
+import { OPENING_TICKS } from '../../ui/opening';
 import { hexToRgb, watchPalette } from '../../ui/theme';
 import { urlState } from '../../ui/url';
 import { buildLayout, prose, type Mount } from '../layout';
@@ -291,6 +292,7 @@ export const mount: Mount = (root, entry) => {
   );
 
   reset();
+  player.advance(OPENING_TICKS.metaballs);
 
   return () => {
     player.dispose();

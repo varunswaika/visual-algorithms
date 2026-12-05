@@ -386,6 +386,8 @@ export const mount: Mount = (root, entry) => {
     shape.input.value = (preset ?? PRESETS[0]).id;
     setShape((preset ?? PRESETS[0]).points());
   }
+  // Open on one finished lap: the whole outline drawn, the pen back at its start.
+  player.advance(LAP_SECONDS * 60 + 1);
 
   return () => {
     player.dispose();

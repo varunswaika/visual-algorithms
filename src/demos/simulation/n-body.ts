@@ -18,6 +18,7 @@ import { newSeed, seeded } from '../../core/random';
 import { createStage } from '../../ui/canvas';
 import { button, checkbox, el, fieldset, select, slider } from '../../ui/dom';
 import { simPlayer } from '../../ui/player';
+import { OPENING_TICKS } from '../../ui/opening';
 import { onDrag } from '../../ui/pointer';
 import { watchPalette } from '../../ui/theme';
 import { urlState } from '../../ui/url';
@@ -638,6 +639,7 @@ export const mount: Mount = (root, entry) => {
   );
 
   reset();
+  player.advance(OPENING_TICKS['n-body']);
 
   return () => {
     undrag();
