@@ -237,7 +237,8 @@ export interface SimPlayer extends Player {
   /**
    * Runs `ticks` steps at once and draws once, so the demo opens well into its
    * run instead of on its starting state. Nothing moves on screen; Back can undo
-   * the last of these steps and Restart returns to the start.
+   * the last of these steps and Restart returns to the start. It stops early
+   * after half a second, so a link with heavy settings still opens promptly.
    */
   advance(ticks: number): void;
 }
@@ -269,6 +270,8 @@ export interface SimOptions<S> {
 
 /** At most this many ticks run in one frame, so a slow step cannot freeze the page. */
 const MAX_TICKS_PER_FRAME = 64;
+/** The longest `advance` may hold up the first frame. */
+const ADVANCE_BUDGET_MS = 500;
 
 export function simPlayer<S>(options: SimOptions<S>): SimPlayer {
   const min = options.minSpeed ?? 0.25;
@@ -399,8 +402,10 @@ export function simPlayer<S>(options: SimOptions<S>): SimPlayer {
     clearHistory,
     advance(ticks) {
       setPlaying(false);
+      const until = performance.now() + ADVANCE_BUDGET_MS;
+      // Only the last steps are saved for Back: a snapshot can be several grids.
       const kept = canGoBack ? Math.min(ticks, capacity) : 0;
-      for (let i = 0; i < ticks; i++) {
+      for (let i = 0; i < ticks && performance.now() < until; i++) {
         if (i >= ticks - kept) remember();
         else started = true;
         options.step(tick);
