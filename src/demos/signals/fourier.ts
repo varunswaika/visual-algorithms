@@ -321,12 +321,17 @@ export const mount: Mount = (root, entry) => {
   const player = simPlayer<{ time: number; traced: number }>({
     step(dt) {
       if (drawing) return;
+      // Play or Step forward on a finished lap draws it again from nothing.
+      if (traced >= CURVE_POINTS) traced = time = 0;
       time += dt / LAP_SECONDS;
-      if (time >= 1) {
-        time -= 1;
+      // A lap ends the run, as a trace does; the slack absorbs rounding in the sum.
+      if (time >= 1 - 1e-9) {
+        time = 0;
         traced = CURVE_POINTS;
+        player.pause();
+      } else {
+        traced = Math.max(traced, Math.floor(time * CURVE_POINTS));
       }
-      traced = Math.max(traced, Math.floor(time * CURVE_POINTS));
     },
     draw,
     snapshot: () => ({ time, traced }),
@@ -387,7 +392,7 @@ export const mount: Mount = (root, entry) => {
     setShape((preset ?? PRESETS[0]).points());
   }
   // Open on one finished lap: the whole outline drawn, the pen back at its start.
-  player.advance(LAP_SECONDS * 60 + 1);
+  player.advance(LAP_SECONDS * 60);
 
   return () => {
     player.dispose();

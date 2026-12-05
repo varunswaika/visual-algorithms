@@ -8,7 +8,7 @@ export const demos: readonly DemoEntry[] = [
     title: 'Fourier epicycles',
     summary:
       'Any closed outline can be drawn by a chain of circles turning at whole-number speeds.',
-    lede: 'An outline drawn by a chain of spinning circles, each turning at a steady speed on the end of the one before. Restart, then Play, to watch them trace it.',
+    lede: 'An outline drawn by a chain of spinning circles, each turning at a steady speed on the end of the one before.',
     keywords: 'dft series circles drawing svg',
     load: () => import('./fourier'),
   },

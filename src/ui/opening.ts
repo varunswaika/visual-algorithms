@@ -15,8 +15,8 @@ export const openingPosition = (length: number, at: number | undefined, opened: 
 /**
  * Steps each simulation runs, unseen and all at once, before its first picture,
  * so it opens well into its run. Nothing moves until the visitor presses Play.
- * The counts stay small, since they hold up the first frame (fluid and
- * reaction-diffusion take about half and a third of a second).
+ * The steps run in short slices across frames, so the first picture can be
+ * the starting state for a moment before the opening replaces it.
  */
 export const OPENING_TICKS = {
   /** 10 a second: the gun has fired a stream of gliders. */
@@ -36,3 +36,17 @@ export const OPENING_TICKS = {
   /** 60 a second: the blobs have drifted into each other. */
   metaballs: 150,
 } as const;
+
+/**
+ * Steps to run before the first picture. A link that names any of `keys` (the
+ * settings that make the starting state, such as a hand-drawn pattern) opens
+ * on that state as it was shared; only the default example opens advanced.
+ */
+export const openingTicks = (
+  params: URLSearchParams,
+  keys: readonly string[],
+  ticks: number,
+): number => (keys.some((key) => params.has(key)) ? 0 : ticks);
+
+/** The Life settings that make its starting pattern. */
+export const LIFE_PATTERN_KEYS = ['preset', 'rule', 'wrap', 'cells', 'seed'] as const;

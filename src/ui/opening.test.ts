@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parseRle, parseRule, placePattern, stepLife } from '../core/automata/life';
 import { seeded } from '../core/random';
 import { createDiscs, gridFor, stepDiscs } from '../core/sim/collisions';
-import { OPENING_TICKS, openingPosition } from './opening';
+import { LIFE_PATTERN_KEYS, OPENING_TICKS, openingPosition, openingTicks } from './opening';
 
 describe('replayed traces', () => {
   it('open finished the first time', () => {
@@ -59,5 +59,23 @@ describe('simulations open well into their run', () => {
     for (let k = 0; k < OPENING_TICKS.collisions; k++)
       stepDiscs(discs, params, grid, 1 / 120, counts);
     expect(spread()).toBeGreaterThan(0.3);
+  });
+});
+
+describe('Life opens a shared or hand-drawn pattern at generation 0', () => {
+  const ticks = (hash: string) =>
+    openingTicks(new URLSearchParams(hash), LIFE_PATTERN_KEYS, OPENING_TICKS.life);
+
+  it('runs the default gun ahead', () => {
+    expect(ticks('')).toBe(OPENING_TICKS.life);
+    // Speed is not part of the pattern.
+    expect(ticks('speed=2')).toBe(OPENING_TICKS.life);
+  });
+
+  it('shows a drawn or shared pattern as it was made', () => {
+    expect(ticks('preset=custom&cells=AAAB')).toBe(0);
+    expect(ticks('preset=glider')).toBe(0);
+    expect(ticks('rule=highlife')).toBe(0);
+    expect(ticks('seed=7')).toBe(0);
   });
 });

@@ -235,10 +235,11 @@ export interface SimPlayer extends Player {
   /** False until the first step after loading or Restart, so the page can say nothing has run yet. */
   readonly started: boolean;
   /**
-   * Runs `ticks` steps at once and draws once, so the demo opens well into its
-   * run instead of on its starting state. Nothing moves on screen; Back can undo
-   * the last of these steps and Restart returns to the start. It stops early
-   * after half a second, so a link with heavy settings still opens promptly.
+   * Runs `ticks` steps unseen and then draws once, so the demo opens well into
+   * its run instead of on its starting state. The steps run in short slices
+   * across frames, so the page never stalls; any button or a reset stops them
+   * where they are. Back can undo the last of them and Restart returns to the
+   * start. A link with heavy settings stops after half a second of work.
    */
   advance(ticks: number): void;
 }
@@ -270,8 +271,9 @@ export interface SimOptions<S> {
 
 /** At most this many ticks run in one frame, so a slow step cannot freeze the page. */
 const MAX_TICKS_PER_FRAME = 64;
-/** The longest `advance` may hold up the first frame. */
+/** The most work `advance` does in all, and in one frame. */
 const ADVANCE_BUDGET_MS = 500;
+const ADVANCE_SLICE_MS = 12;
 
 export function simPlayer<S>(options: SimOptions<S>): SimPlayer {
   const min = options.minSpeed ?? 0.25;
@@ -288,6 +290,13 @@ export function simPlayer<S>(options: SimOptions<S>): SimPlayer {
   let budget = 0;
   let history: S[] = [];
   let started = false;
+  /** The frame that runs the next slice of `advance`, while one is pending. */
+  let advancing = 0;
+
+  function settle() {
+    cancelAnimationFrame(advancing);
+    advancing = 0;
+  }
 
   function remember() {
     started = true;
@@ -348,11 +357,13 @@ export function simPlayer<S>(options: SimOptions<S>): SimPlayer {
   });
 
   function clearHistory() {
+    settle();
     history = [];
     disable(backButton, true);
   }
 
   function setPlaying(on: boolean) {
+    settle();
     playing = on;
     budget = 0;
     playButton.textContent = on ? 'Pause' : 'Play';
@@ -402,17 +413,30 @@ export function simPlayer<S>(options: SimOptions<S>): SimPlayer {
     clearHistory,
     advance(ticks) {
       setPlaying(false);
-      const until = performance.now() + ADVANCE_BUDGET_MS;
       // Only the last steps are saved for Back: a snapshot can be several grids.
       const kept = canGoBack ? Math.min(ticks, capacity) : 0;
-      for (let i = 0; i < ticks && performance.now() < until; i++) {
-        if (i >= ticks - kept) remember();
-        else started = true;
-        options.step(tick);
-      }
-      options.draw();
+      let i = 0;
+      let spent = 0;
+      const slice = () => {
+        const begin = performance.now();
+        const until = begin + Math.min(ADVANCE_SLICE_MS, ADVANCE_BUDGET_MS - spent);
+        for (; i < ticks && performance.now() < until; i++) {
+          if (i >= ticks - kept) remember();
+          else started = true;
+          options.step(tick);
+        }
+        spent += performance.now() - begin;
+        if (i < ticks && spent < ADVANCE_BUDGET_MS) {
+          advancing = requestAnimationFrame(slice);
+        } else {
+          advancing = 0;
+          options.draw();
+        }
+      };
+      slice();
     },
     dispose() {
+      settle();
       loop.stop();
       unbind();
     },

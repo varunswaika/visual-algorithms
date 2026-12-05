@@ -10,10 +10,10 @@ import { newSeed, seeded } from '../../core/random';
 import { createStage } from '../../ui/canvas';
 import { button, checkbox, el, fieldset, select } from '../../ui/dom';
 import { simPlayer } from '../../ui/player';
-import { OPENING_TICKS } from '../../ui/opening';
+import { LIFE_PATTERN_KEYS, OPENING_TICKS, openingTicks } from '../../ui/opening';
 import { onDrag } from '../../ui/pointer';
 import { hexToRgb, watchPalette } from '../../ui/theme';
-import { urlState } from '../../ui/url';
+import { hashParams, urlState } from '../../ui/url';
 import { buildLayout, formula, prose, stats, type Mount } from '../layout';
 import { snapshotRing } from './ring';
 import { FONT, SMALL } from '../../ui/font';
@@ -465,7 +465,8 @@ export const mount: Mount = (root, entry) => {
 
   buildStart();
   restart();
-  player.advance(OPENING_TICKS.life);
+  // A shared or hand-drawn pattern opens at generation 0; the default gun opens mid-run.
+  player.advance(openingTicks(hashParams(), LIFE_PATTERN_KEYS, OPENING_TICKS.life));
 
   return () => {
     stopDrag();
